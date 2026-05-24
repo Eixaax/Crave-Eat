@@ -1,9 +1,12 @@
 import { View, Text, ScrollView, TouchableOpacity, Image, Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import ScreenWrapper from '../../components/layout/ScreenWrapper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import ScreenWrapper, { useTabBarBottomPadding } from '../../components/layout/ScreenWrapper';
 import Button from '../../components/ui/Button';
 import { useCart } from '../../store/CartContext';
 import { useTheme } from '../../store/ThemeContext';
+import { useAddress } from '../../store/AddressContext';
+import { TAB_BAR_HEIGHT } from '../../navigation/TabNavigator';
 
 const formatPrice = (cents) => `$${(cents / 100).toFixed(2)}`;
 
@@ -104,10 +107,16 @@ function PriceRow({ label, value, bold, colors }) {
 
 export default function CartScreen() {
   const { colors }                                        = useTheme();
+  const { selectedAddress }                               = useAddress();
   const { items, itemCount, subtotal,
           deliveryFee, serviceFee, total,
           updateQuantity, clearCart }                     = useCart();
   const navigation                                        = useNavigation();
+  const insets                                            = useSafeAreaInsets();
+  const bottomPadding                                     = useTabBarBottomPadding();
+
+  // Height of the sticky checkout footer so we can offset the scroll content
+  const CHECKOUT_BAR_HEIGHT = 72 + insets.bottom;
 
   // Empty cart state
   if (itemCount === 0) {
@@ -167,7 +176,7 @@ export default function CartScreen() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ padding: 16, paddingBottom: 120 }}
+        contentContainerStyle={{ padding: 16, paddingBottom: bottomPadding + CHECKOUT_BAR_HEIGHT }}
       >
         {/* Cart items */}
         {items.map(item => (
@@ -197,17 +206,19 @@ export default function CartScreen() {
 
         {/* Delivery address */}
         <TouchableOpacity
+          onPress={() => navigation.navigate('AddressList')}
           className="flex-row items-center justify-between p-4 rounded-2xl mb-4"
           style={{ backgroundColor: colors.card }}
+          activeOpacity={0.7}
         >
           <View className="flex-row items-center" style={{ gap: 10 }}>
             <Text style={{ fontSize: 18 }}>📍</Text>
             <View>
               <Text className="text-sm font-medium" style={{ color: colors.text }}>
-                Deliver to Home
+                {selectedAddress ? `Deliver to ${selectedAddress.label}` : 'Select Delivery Address'}
               </Text>
               <Text className="text-xs mt-0.5" style={{ color: colors.textSecondary }}>
-                742 Valencia St, San Francisco
+                {selectedAddress ? selectedAddress.address : 'No address selected'}
               </Text>
             </View>
           </View>
@@ -254,10 +265,16 @@ export default function CartScreen() {
         </View>
       </ScrollView>
 
-      {/* Sticky checkout button */}
+      {/* Sticky checkout button — sits just above the floating tab bar */}
       <View
-        className="absolute bottom-0 left-0 right-0 px-4 pt-3 pb-8"
         style={{
+          position: 'absolute',
+          bottom: insets.bottom + 8 + TAB_BAR_HEIGHT + 8,
+          left: 0,
+          right: 0,
+          paddingHorizontal: 16,
+          paddingTop: 12,
+          paddingBottom: 12,
           backgroundColor: colors.background,
           borderTopWidth: 0.5,
           borderTopColor: colors.border,

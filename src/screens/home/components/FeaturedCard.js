@@ -1,7 +1,8 @@
+import { memo } from 'react';
 import { View, Text, Image } from 'react-native';
 import Card from '../../../components/ui/Card';
 
-export default function FeaturedCard({ item, onPress }) {
+const FeaturedCard = memo(function FeaturedCard({ item, onPress }) {
   const { name, image, rating, time } = item;
 
   return (
@@ -12,7 +13,10 @@ export default function FeaturedCard({ item, onPress }) {
         resizeMode="cover"
       />
       <View className="p-2">
-        <Text className="font-semibold text-black text-sm" numberOfLines={1}>
+        <Text
+          className="font-semibold text-black text-sm"
+          numberOfLines={1}
+        >
           {name}
         </Text>
         <Text className="text-xs text-gray-500 mt-0.5">
@@ -21,4 +25,6 @@ export default function FeaturedCard({ item, onPress }) {
       </View>
     </Card>
   );
-}
+});
+
+export default FeaturedCard;

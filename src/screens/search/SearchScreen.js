@@ -3,7 +3,7 @@ import {
   View, Text, TextInput, ScrollView,
   TouchableOpacity, Image, FlatList
 } from 'react-native';
-import ScreenWrapper from '../../components/layout/ScreenWrapper';
+import ScreenWrapper, { useTabBarBottomPadding } from '../../components/layout/ScreenWrapper';
 import { useTheme } from '../../store/ThemeContext';
 
 // Mock data
@@ -103,6 +103,7 @@ function DishCard({ item, colors }) {
 export default function SearchScreen() {
   const { colors } = useTheme();
   const [query, setQuery] = useState('');
+  const bottomPadding = useTabBarBottomPadding();
 
   // Filter dishes based on search query
   const filtered = query.length > 0
@@ -132,7 +133,7 @@ export default function SearchScreen() {
         colors={colors}
       />
 
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: bottomPadding }}>
 
         {/* Trending — only show when not searching */}
         {query.length === 0 && (

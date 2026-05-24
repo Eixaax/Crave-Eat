@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Image } from 'react-native';
-import ScreenWrapper from '../../components/layout/ScreenWrapper';
+import ScreenWrapper, { useTabBarBottomPadding } from '../../components/layout/ScreenWrapper';
 import { useTheme } from '../../store/ThemeContext';
 
 const ACTIVE_ORDERS = [
@@ -161,6 +161,7 @@ function PastOrderCard({ order, colors }) {
 export default function OrdersScreen() {
   const { colors } = useTheme();
   const [activeTab, setActiveTab] = useState('active');
+  const bottomPadding = useTabBarBottomPadding();
 
   return (
     <ScreenWrapper>
@@ -202,7 +203,7 @@ export default function OrdersScreen() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: bottomPadding }}
       >
         {activeTab === 'active'
           ? ACTIVE_ORDERS.map(o => (

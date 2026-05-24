@@ -1,5 +1,6 @@
 import { View, Text, ScrollView, TouchableOpacity, Image, Switch } from 'react-native';
-import ScreenWrapper from '../../components/layout/ScreenWrapper';
+import { useNavigation } from '@react-navigation/native';
+import ScreenWrapper, { useTabBarBottomPadding } from '../../components/layout/ScreenWrapper';
 import { useTheme } from '../../store/ThemeContext';
 
 const MENU_ITEMS = [
@@ -53,12 +54,14 @@ function MenuItem({ item, colors, onPress }) {
 
 export default function ProfileScreen() {
   const { colors, isDark, toggleTheme } = useTheme();
+  const bottomPadding = useTabBarBottomPadding();
+  const navigation = useNavigation();
 
   return (
     <ScreenWrapper>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 32 }}
+        contentContainerStyle={{ paddingBottom: bottomPadding }}
       >
         {/* Avatar + name */}
         <View className="items-center pt-6 pb-4">
@@ -112,7 +115,11 @@ export default function ProfileScreen() {
               key={item.id}
               item={item}
               colors={colors}
-              onPress={() => {}}
+              onPress={() => {
+                if (item.id === 'addresses') {
+                  navigation.navigate('AddressList');
+                }
+              }}
             />
           ))}
 

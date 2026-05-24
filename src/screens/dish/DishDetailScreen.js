@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import {
   View, Text, Image, ScrollView,
-  TouchableOpacity, Alert
+  TouchableOpacity, Alert, Platform
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Button from '../../components/ui/Button';
 import { useCart } from '../../store/CartContext';
+import { useToast } from '../../store/ToastContext';
 
 // ── Mock dish data ─────────────────────────────────────────────
 const DISH = {
@@ -36,12 +37,13 @@ const formatPrice = (cents) => `$${(cents / 100).toFixed(2)}`;
 
 export default function DishDetailScreen({ route, navigation }) {
   const { addItem } = useCart();          // ← get addItem from context
-
+  const { success }  = useToast();
+  const insets = useSafeAreaInsets();
+  const [adding, setAdding] = useState(false);
   // State
   const [selectedSize,   setSelectedSize]   = useState('m');
   const [selectedAddons, setSelectedAddons] = useState([]);
   const [quantity,       setQuantity]       = useState(1);
-  const [adding,         setAdding]         = useState(false); // loading state
 
   // Computed total
   const sizeExtra  = DISH.sizes.find(s => s.id === selectedSize)?.price ?? 0;
@@ -61,8 +63,6 @@ export default function DishDetailScreen({ route, navigation }) {
 
   const handleAddToCart = async () => {
     setAdding(true);
-
-    // Small delay for UX feedback
     await new Promise(r => setTimeout(r, 400));
 
     addItem(DISH, {
@@ -71,14 +71,17 @@ export default function DishDetailScreen({ route, navigation }) {
       quantity,
     });
 
-    setAdding(false);
+    success(
+      `${quantity}x ${DISH.name} added`,
+      'Added to cart 🛒'
+    );
 
-    // Navigate back after adding
+    setAdding(false);
     navigation.goBack();
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={['bottom']}>
+    <View className="flex-1 bg-white">
 
       <ScrollView showsVerticalScrollIndicator={false}>
 
@@ -92,8 +95,8 @@ export default function DishDetailScreen({ route, navigation }) {
           {/* Back button overlay */}
           <TouchableOpacity
             onPress={() => navigation.goBack()}
-            className="absolute top-12 left-4 w-10 h-10 bg-white rounded-full items-center justify-center"
-            style={{ elevation: 4 }}
+            className="absolute left-4 w-10 h-10 bg-white rounded-full items-center justify-center"
+            style={{ elevation: 4, top: insets.top + (Platform.OS === 'android' ? 8 : 4) }}
           >
             <Text className="text-lg">←</Text>
           </TouchableOpacity>
@@ -205,8 +208,8 @@ export default function DishDetailScreen({ route, navigation }) {
 
       {/* ── Sticky bottom bar ── */}
       <View
-        className="absolute bottom-0 left-0 right-0 bg-white px-4 pt-3 pb-6 border-t border-gray-100"
-        style={{ elevation: 10 }}
+        className="absolute bottom-0 left-0 right-0 bg-white px-4 pt-3 border-t border-gray-100"
+        style={{ elevation: 10, paddingBottom: Math.max(insets.bottom, 16) }}
       >
         <View className="flex-row items-center justify-between">
 
@@ -241,6 +244,6 @@ export default function DishDetailScreen({ route, navigation }) {
         </View>
       </View>
 
-    </SafeAreaView>
+    </View>
   );
 }

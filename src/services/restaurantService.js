@@ -1,52 +1,151 @@
 import api from './api';
 
-// We use JSONPlaceholder as a mock backend.
-// In a real app these endpoints would be your actual API.
-// The shape of data gets transformed in each function.
-
 // Simulates fetching restaurants list
 export const getRestaurants = async () => {
-  // Using /users endpoint and mapping to restaurant shape
-  const response = await api.get('/users');
-
-  return response.data.map((user, index) => ({
-    id:       String(user.id),
-    name:     user.company.name,
-    cuisine:  ['Italian · Pizza', 'Japanese · Ramen', 'American · Burgers',
-               'Mexican · Tacos', 'Healthy · Salads'][index % 5],
-    image:    `https://picsum.photos/seed/${user.id + 10}/400/300`,
-    rating:   (4.0 + Math.random()).toFixed(1),
-    time:     `${15 + (index * 5) % 25}-${25 + (index * 5) % 25}`,
-    delivery: index % 3 === 0 ? 'Free delivery' : `$${(1.99 + index * 0.5).toFixed(2)} delivery`,
-    isPopular: index < 3,
-  }));
+  return [
+    {
+      id: "1",
+      name: "Burger Joint",
+      cuisine: "American · Burgers",
+      image: "https://picsum.photos/seed/10/400/300",
+      rating: "4.5",
+      time: "15-25",
+      delivery: "Free delivery",
+      isPopular: true,
+    },
+    {
+      id: "2",
+      name: "Pizza Paradise",
+      cuisine: "Italian · Pizza",
+      image: "https://picsum.photos/seed/11/400/300",
+      rating: "4.2",
+      time: "20-30",
+      delivery: "$1.99 delivery",
+      isPopular: true,
+    },
+    {
+      id: "3",
+      name: "Sushi Master",
+      cuisine: "Japanese · Ramen",
+      image: "https://picsum.photos/seed/12/400/300",
+      rating: "4.8",
+      time: "30-45",
+      delivery: "$2.99 delivery",
+      isPopular: true,
+    },
+    {
+      id: "4",
+      name: "Taco Express",
+      cuisine: "Mexican · Tacos",
+      image: "https://picsum.photos/seed/13/400/300",
+      rating: "4.0",
+      time: "10-20",
+      delivery: "Free delivery",
+      isPopular: false,
+    },
+    {
+      id: "5",
+      name: "Green Bowl",
+      cuisine: "Healthy · Salads",
+      image: "https://picsum.photos/seed/14/400/300",
+      rating: "4.6",
+      time: "15-30",
+      delivery: "$0.99 delivery",
+      isPopular: false,
+    }
+  ];
 };
 
 // Simulates fetching featured restaurants
 export const getFeatured = async () => {
-  const response = await api.get('/users?_limit=4');
-
-  return response.data.map((user) => ({
-    id:     String(user.id),
-    name:   user.company.name,
-    image:  `https://picsum.photos/seed/${user.id + 20}/400/300`,
-    rating: (4.0 + Math.random()).toFixed(1),
-    time:   `${15 + user.id * 3}-${25 + user.id * 3}`,
-  }));
+  return [
+    {
+      id: "1",
+      name: "Burger Joint",
+      image: "https://picsum.photos/seed/20/400/300",
+      rating: "4.5",
+      time: "15-25",
+    },
+    {
+      id: "2",
+      name: "Pizza Paradise",
+      image: "https://picsum.photos/seed/21/400/300",
+      rating: "4.2",
+      time: "20-30",
+    },
+    {
+      id: "3",
+      name: "Sushi Master",
+      image: "https://picsum.photos/seed/22/400/300",
+      rating: "4.8",
+      time: "30-45",
+    },
+    {
+      id: "4",
+      name: "Taco Express",
+      image: "https://picsum.photos/seed/23/400/300",
+      rating: "4.0",
+      time: "10-20",
+    }
+  ];
 };
 
 // Simulates fetching a single restaurant's dishes
 export const getDishes = async (restaurantId) => {
-  const response = await api.get(`/posts?userId=${restaurantId}&_limit=6`);
-
-  return response.data.map((post, index) => ({
-    id:          String(post.id),
-    name:        ['Margherita DOC', 'Spicy Sopressata', 'Tiramisu Cup',
-                  'Caesar Salad', 'Garlic Bread', 'Penne Arrabbiata'][index % 6],
-    price:       [1695, 1895, 895, 1295, 495, 1395][index % 6],
-    image:       `https://picsum.photos/seed/${post.id + 30}/400/300`,
-    description: post.body.slice(0, 80) + '...',
-    rating:      (4.0 + Math.random()).toFixed(1),
-    isPopular:   index === 0,
-  }));
+  return [
+    {
+      id: "1",
+      name: "Margherita DOC",
+      price: 1695,
+      image: "https://picsum.photos/seed/30/400/300",
+      description: "Fresh mozzarella, tomato sauce, basil, and olive oil.",
+      rating: "4.8",
+      isPopular: true,
+    },
+    {
+      id: "2",
+      name: "Spicy Sopressata",
+      price: 1895,
+      image: "https://picsum.photos/seed/31/400/300",
+      description: "Tomato sauce, mozzarella, spicy sopressata, chili flakes.",
+      rating: "4.6",
+      isPopular: false,
+    },
+    {
+      id: "3",
+      name: "Tiramisu Cup",
+      price: 895,
+      image: "https://picsum.photos/seed/32/400/300",
+      description: "Classic Italian dessert with espresso and mascarpone.",
+      rating: "4.9",
+      isPopular: false,
+    },
+    {
+      id: "4",
+      name: "Caesar Salad",
+      price: 1295,
+      image: "https://picsum.photos/seed/33/400/300",
+      description: "Romaine lettuce, croutons, parmesan cheese, and Caesar dressing.",
+      rating: "4.2",
+      isPopular: false,
+    },
+    {
+      id: "5",
+      name: "Garlic Bread",
+      price: 495,
+      image: "https://picsum.photos/seed/34/400/300",
+      description: "Toasted bread with garlic butter and herbs.",
+      rating: "4.5",
+      isPopular: false,
+    },
+    {
+      id: "6",
+      name: "Penne Arrabbiata",
+      price: 1395,
+      image: "https://picsum.photos/seed/35/400/300",
+      description: "Penne pasta in a spicy tomato sauce.",
+      rating: "4.4",
+      isPopular: false,
+    }
+  ];
 };

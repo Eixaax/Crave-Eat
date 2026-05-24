@@ -1,74 +1,85 @@
-import { View, Text, ScrollView, FlatList, RefreshControl } from 'react-native';
-import ScreenWrapper from '../../components/layout/ScreenWrapper';
-import CategoryFilter from './components/CategoryFilter';
-import RestaurantCard from './components/RestaurantCard';
-import FeaturedCard from './components/FeaturedCard';
-import { RestaurantCardSkeleton, FeaturedCardSkeleton } from '../../components/ui/Skeleton';
-import { ErrorState, EmptyState } from '../../components/ui/StateViews';
-import { getRestaurants, getFeatured } from '../../services';
-import useFetch from '../../hooks/useFetch';
+import { View, Text, ScrollView, FlatList,
+         RefreshControl, TouchableOpacity } from 'react-native';
+import ScreenWrapper, { useTabBarBottomPadding } from '@components/layout/ScreenWrapper';
+import CategoryFilter  from './components/CategoryFilter';
+import RestaurantCard  from './components/RestaurantCard';
+import FeaturedCard    from './components/FeaturedCard';
+import { RestaurantCardSkeleton,
+         FeaturedCardSkeleton } from '@components/ui/Skeleton';
+import { ErrorState, EmptyState } from '@components/ui/StateViews';
+import useHomeScreen   from '@hooks/useHomeScreen';
+import { useCallback } from 'react';
+import { useTheme } from '@store/ThemeContext';
+import { useAddress } from '@store/AddressContext';
+import { useNavigation } from '@react-navigation/native';
 
-function SectionHeader({ title }) {
+function SectionHeader({ title, colors }) {
   return (
     <View className="flex-row items-center justify-between px-4 mt-5 mb-2">
-      <Text className="text-lg font-bold text-black">{title}</Text>
-      <Text className="text-sm text-primary font-medium">See all</Text>
+      <Text className="text-lg font-bold" style={{ color: colors.text }}>{title}</Text>
+      <Text className="text-sm font-medium" style={{ color: colors.primary }}>See all</Text>
     </View>
   );
 }
 
 export default function HomeScreen() {
-  const {
-    data: restaurants,
-    loading: loadingRestaurants,
-    error: errorRestaurants,
-    refetch: refetchRestaurants,
-  } = useFetch(getRestaurants);
+  const { colors } = useTheme();
+  const { selectedAddress } = useAddress();
+  const navigation = useNavigation();
 
+  // All logic lives in the hook
   const {
-    data: featured,
-    loading: loadingFeatured,
-  } = useFetch(getFeatured);
+    featured, loadingFeatured,
+    restaurants, loadingRestaurants,
+    errorRestaurants, refetch,
+    handleCategorySelect,
+  } = useHomeScreen();
 
-  // Pull-to-refresh
-  const handleRefresh = () => {
-    refetchRestaurants();
-  };
+  const bottomPadding = useTabBarBottomPadding();
+
+  const renderRestaurant = useCallback(({ item }) => (
+    <View className="px-4 mb-3">
+      <RestaurantCard restaurant={item} />
+    </View>
+  ), []);
 
   return (
     <ScreenWrapper>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 24 }}
+        contentContainerStyle={{ paddingBottom: bottomPadding }}
         refreshControl={
           <RefreshControl
             refreshing={loadingRestaurants}
-            onRefresh={handleRefresh}
+            onRefresh={refetch}
             tintColor="#E8442A"
           />
         }
       >
-        {/* Header */}
-        <View className="px-4 pt-2 pb-1">
-          <Text className="text-sm text-gray-500">Delivering to</Text>
-          <Text className="text-base font-bold text-black">
-            742 Valencia St 📍
-          </Text>
-        </View>
+        <TouchableOpacity
+          onPress={() => navigation.navigate('AddressList')}
+          className="px-4 pt-2 pb-1"
+          activeOpacity={0.7}
+        >
+          <Text className="text-xs" style={{ color: colors.textSecondary }}>Delivering to</Text>
+          <View className="flex-row items-center mt-0.5">
+            <Text className="text-base font-bold mr-1" style={{ color: colors.text }}>
+              {selectedAddress ? `${selectedAddress.address.split(',')[0]} (${selectedAddress.label})` : 'Set Address'}
+            </Text>
+            <Text style={{ fontSize: 14 }}>📍</Text>
+          </View>
+        </TouchableOpacity>
 
-        {/* Greeting */}
         <View className="px-4 pt-2">
-          <Text className="text-3xl font-bold text-black">Hungry?</Text>
-          <Text className="text-base text-gray-400 mt-1">
+          <Text className="text-3xl font-bold" style={{ color: colors.text }}>Hungry?</Text>
+          <Text className="text-base mt-1" style={{ color: colors.textSecondary }}>
             Pick a kitchen and dig in.
           </Text>
         </View>
 
-        {/* Categories */}
-        <CategoryFilter onSelect={(cat) => console.log(cat)} />
+        <CategoryFilter onSelect={handleCategorySelect} />
 
-        {/* Featured */}
-        <SectionHeader title="Featured this week" />
+        <SectionHeader title="Featured this week" colors={colors} />
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -83,18 +94,12 @@ export default function HomeScreen() {
           }
         </ScrollView>
 
-        {/* All Restaurants */}
-        <SectionHeader title="All restaurants" />
+        <SectionHeader title="All restaurants" colors={colors} />
 
-        {/* Error state */}
         {errorRestaurants && (
-          <ErrorState
-            message={errorRestaurants}
-            onRetry={refetchRestaurants}
-          />
+          <ErrorState message={errorRestaurants} onRetry={refetch} />
         )}
 
-        {/* Loading skeletons */}
         {loadingRestaurants && !errorRestaurants && (
           <View className="px-4" style={{ gap: 12 }}>
             {Array(4).fill(0).map((_, i) => (
@@ -103,21 +108,26 @@ export default function HomeScreen() {
           </View>
         )}
 
-        {/* Data loaded — empty state */}
-        {!loadingRestaurants && !errorRestaurants && restaurants?.length === 0 && (
+        {!loadingRestaurants && !errorRestaurants
+          && restaurants.length === 0 && (
           <EmptyState
-            title="No restaurants available"
-            subtitle="Try a different area or check back later"
+            title="No restaurants found"
+            subtitle="Try a different category"
           />
         )}
 
-        {/* Data loaded — restaurant list */}
-        {!loadingRestaurants && !errorRestaurants && restaurants?.length > 0 && (
-          <View className="px-4" style={{ gap: 12 }}>
-            {restaurants.map(item => (
-              <RestaurantCard key={item.id} restaurant={item} />
-            ))}
-          </View>
+        {!loadingRestaurants && !errorRestaurants
+          && restaurants.length > 0 && (
+          <FlatList
+            data={restaurants}
+            keyExtractor={item => item.id}
+            renderItem={renderRestaurant}
+            scrollEnabled={false}
+            removeClippedSubviews
+            maxToRenderPerBatch={8}
+            windowSize={5}
+            initialNumToRender={5}
+          />
         )}
 
       </ScrollView>
